@@ -272,7 +272,7 @@
           tulis('Pembahasan:', { size: 9.5, style: 'bold', warna: NAVY, after: 0.6 });
           String(q.pembahasan).split(/\n+/).forEach(function (baris) {
             baris = baris.trim(); if (!baris) return;
-            var m = baris.match(/^(Konsep|Cara|Trik):\s*(.*)$/);
+            var m = baris.match(/^(Konsep|Cara|Trik|Langkah|Jawaban):\s*(.*)$/);
             if (m) {
               tulis(m[1] + ':', { size: 9.5, style: 'bold', indent: 4, after: 0.4 });
               tulis(m[2], { size: 9.5, indent: 4, after: 1 });

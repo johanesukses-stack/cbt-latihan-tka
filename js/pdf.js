@@ -159,6 +159,29 @@
     return { nama: nama, base64: base64, blob: blob };
   }
 
+  function teksSoal(s) {
+    return T(s).replace(/(\d)\{(\d+)\/(\d+)\}/g, '$1 $2/$3').replace(/\{(\d+)\/(\d+)\}/g, '$1/$2');
+  }
+  function muatGambarSoal(soal) {
+    var peta = {};
+    var janji = (soal || []).filter(function (q) { return q.gambar; }).map(function (q) {
+      return fetch('gambar/' + q.gambar).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+        return new Promise(function (res) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            var img = new Image();
+            img.onload = function () { peta[q.no] = { url: fr.result, w: img.naturalWidth, h: img.naturalHeight }; res(); };
+            img.onerror = function () { res(); };
+            img.src = fr.result;
+          };
+          fr.onerror = function () { res(); };
+          fr.readAsDataURL(b);
+        });
+      }).catch(function () { return null; });
+    });
+    return Promise.all(janji).then(function () { return peta; });
+  }
+
   /* ============================================================
      PDF Jawaban: kop, identitas, nilai akhir, tabel per soal
      ============================================================ */
@@ -167,7 +190,7 @@
     siswa = siswa || {}; soal = soal || [];
     var P = normPaket(paket), H = normHasil(hasil);
     var judul = opsi.judul || 'LATIHAN TKA KELAS 6 MI HUSNAYAIN';
-    return siap().then(function () {
+    return siap().then(function () { return muatGambarSoal(soal); }).then(function (GAMBAR) {
       var doc = buatDoc(), W = 210, Hh = 297, M = 14;
       var nilai = H.nilai == null ? null : Number(H.nilai);
       var tuntas = nilai != null && nilai >= KKM;
@@ -206,19 +229,60 @@
           if (d.column.index === 3) { d.cell.styles.textColor = C_OK; d.cell.styles.fontStyle = 'bold'; }
         }
       });
-      var y = doc.lastAutoTable.finalY + 6;
-      var bahas = soal.filter(function (q) { return q.pembahasan; });
-      if (bahas.length) {
-        if (y > Hh - 40) { doc.addPage(); y = 18; }
-        font(doc, 10, 'bold', NAVY); doc.text('Pembahasan singkat', M, y); y += 5;
-        font(doc, 8, 'normal');
-        bahas.forEach(function (q) {
-          var ln = doc.splitTextToSize(T('No ' + q.no + ': ' + q.pembahasan), W - 2 * M);
-          if (y + ln.length * 3.8 > Hh - 18) { doc.addPage(); y = 18; }
-          ln.forEach(function (l) { doc.text(l, M, y); y += 3.8; });
-          y += 1.5;
-        });
+      /* ---------- Lembar soal + jawaban anak + kunci + pembahasan + materi ---------- */
+      var CW = W - 2 * M, BOT = 16;
+      var ctx = { y: doc.lastAutoTable.finalY + 8 };
+      function pastikan(h) { if (ctx.y + h > Hh - BOT) { doc.addPage(); ctx.y = 18; } }
+      function tulis(t, o) {
+        o = o || {}; var sz = o.size || 9.5, lh = sz * 0.47, x = M + (o.indent || 0), w = CW - (o.indent || 0);
+        doc.splitTextToSize(teksSoal(t), w).forEach(function (l) { pastikan(lh + 0.5); font(doc, sz, o.style || 'normal', o.warna || INK); doc.text(l, x, ctx.y); ctx.y += lh; });
+        ctx.y += (o.after == null ? 1 : o.after);
       }
+      pastikan(16);
+      font(doc, 12, 'bold', NAVY); doc.text('Lembar Soal, Jawaban, dan Pembahasan', M, ctx.y); ctx.y += 3;
+      doc.setDrawColor(ORANGE[0], ORANGE[1], ORANGE[2]); doc.setLineWidth(0.6); doc.line(M, ctx.y, M + CW, ctx.y); ctx.y += 6;
+      tulis('Setiap nomor memuat soal, jawaban Ananda, kunci jawaban, materi, dan pembahasan (konsep, cara, trik) agar bisa dipakai sebagai bahan belajar di rumah.', { size: 8.5, warna: MUTED, after: 3 });
+      var HURUF = 'ABCDEFGH';
+      soal.forEach(function (q) {
+        var st = statusButir(q, H), b = Number(q.bobot) || 1;
+        var ans = H.jawaban[q.no];
+        pastikan(12);
+        font(doc, 10.5, 'bold', NAVY);
+        doc.text(T('Nomor ' + q.no + (q.materi ? '  |  Materi: ' + q.materi : '')), M, ctx.y);
+        font(doc, 9, 'bold', st.warna);
+        doc.text(st.label + '  (' + num2(st.fraksi * b) + '/' + num2(b) + ')', W - M, ctx.y, { align: 'right' });
+        ctx.y += 2.5;
+        doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.3); doc.line(M, ctx.y, M + CW, ctx.y); ctx.y += 5;
+        tulis(q.soal || '', { size: 9.5, after: 1.5 });
+        var g = GAMBAR[q.no];
+        if (g) {
+          var gw = Math.min(100, CW), gh = gw * g.h / g.w;
+          if (gh > 65) { gh = 65; gw = gh * g.w / g.h; }
+          pastikan(gh + 4);
+          try { doc.addImage(g.url, g.url.indexOf('image/png') >= 0 ? 'PNG' : 'JPEG', M, ctx.y, gw, gh); ctx.y += gh + 3; } catch (e) {}
+        }
+        (q.opsi || []).forEach(function (op, i) {
+          var lab = q.tipe === 'pg' ? HURUF.charAt(i) + '. ' : (i + 1) + '. ';
+          tulis(lab + op, { size: 9.5, indent: 4, after: 0.6 });
+        });
+        ctx.y += 1;
+        tulis('Jawaban Ananda: ' + teksJawaban(q, ans), { size: 9.5, style: 'bold', warna: st.label === 'Benar' ? C_OK : (st.label === 'Kosong' ? C_NONE : C_BAD), after: 0.6 });
+        tulis('Kunci jawaban: ' + teksKunci(q), { size: 9.5, style: 'bold', warna: C_OK, after: 1.5 });
+        if (q.pembahasan) {
+          tulis('Pembahasan:', { size: 9.5, style: 'bold', warna: NAVY, after: 0.6 });
+          String(q.pembahasan).split(/\n+/).forEach(function (baris) {
+            baris = baris.trim(); if (!baris) return;
+            var m = baris.match(/^(Konsep|Cara|Trik):\s*(.*)$/);
+            if (m) {
+              tulis(m[1] + ':', { size: 9.5, style: 'bold', indent: 4, after: 0.4 });
+              tulis(m[2], { size: 9.5, indent: 4, after: 1 });
+            } else {
+              tulis(baris, { size: 9.5, indent: 4, after: 1 });
+            }
+          });
+        }
+        ctx.y += 3;
+      });
       footer(doc, W, Hh, judul + '  |  ' + (P.kode || ''));
       var nama = opsi.namaFile || ('hasil-jawaban-' + (P.kode || 'paket').toLowerCase() + '-' + slug(siswa.nama) + '-' + tgl() + '.pdf');
       return hasilDoc(doc, nama, opsi);

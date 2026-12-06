@@ -75,9 +75,9 @@
     });
   }
   function siap() {
-    if (root.jspdf && root.jspdf.jsPDF && root.jspdf.jsPDF.API && root.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+    if (root.jspdf && root.jspdf.jsPDF && root.jspdf.jsPDF.API && root.jspdf.jsPDF.API.autoTable) return muatLogo().then(function () { return undefined; });
     var p = (root.jspdf && root.jspdf.jsPDF) ? Promise.resolve() : muatSkrip(LIB[0]);
-    return p.then(function () { return muatSkrip(LIB[1]); }).then(function () {
+    return p.then(function () { return muatSkrip(LIB[1]); }).then(function () { return muatLogo(); }).then(function () {
       if (!(root.jspdf && root.jspdf.jsPDF && root.jspdf.jsPDF.API.autoTable)) throw new Error('Pustaka PDF tidak lengkap. Muat ulang halaman lalu coba lagi.');
     });
   }
@@ -122,11 +122,25 @@
   function buatDoc() { var J = root.jspdf.jsPDF; return new J({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true }); }
   function warnaTeks(doc, c) { doc.setTextColor(c[0], c[1], c[2]); }
   function font(doc, size, style, c) { doc.setFont('helvetica', style || 'normal'); doc.setFontSize(size); warnaTeks(doc, c || INK); }
+  var LOGO = null;
+  function muatLogo() {
+    if (LOGO) return Promise.resolve(LOGO);
+    return fetch('assets/logo-husnayain.png').then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (res) {
+        var fr = new FileReader();
+        fr.onload = function () { LOGO = fr.result; res(LOGO); };
+        fr.onerror = function () { res(null); };
+        fr.readAsDataURL(b);
+      });
+    }).catch(function () { return null; });
+  }
   function band(doc, W, judul, sub) {
     doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]); doc.rect(0, 0, W, 17, 'F');
     doc.setFillColor(ORANGE[0], ORANGE[1], ORANGE[2]); doc.rect(0, 17, W, 1.2, 'F');
-    font(doc, 11.5, 'bold', [255, 255, 255]); doc.text(T(judul), 14, 7.2);
-    font(doc, 8.5, 'normal', [255, 255, 255]); doc.text(T(sub), 14, 13);
+    var tx = 14;
+    if (LOGO) { try { doc.addImage(LOGO, 'PNG', 8, 2, 14.5, 13); tx = 26; } catch (e) { tx = 14; } }
+    font(doc, 11.5, 'bold', [255, 255, 255]); doc.text(T(judul), tx, 7.2);
+    font(doc, 8.5, 'normal', [255, 255, 255]); doc.text(T(sub), tx, 13);
   }
   function footer(doc, W, H, kiri) {
     var n = doc.internal.getNumberOfPages();

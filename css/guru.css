@@ -13,7 +13,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--teal)}
-.logo-wrap{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:6px;box-shadow:0 2px 10px rgba(0,0,0,.18);line-height:0}
+.logo-wrap{display:inline-flex;align-items:center;justify-content:center;background:transparent;padding:0;line-height:0}
 .logo-wrap img{display:block;height:46px;width:auto}
 .logo-wrap.lg{padding:8px;border-radius:14px}
 .logo-wrap.lg img{height:72px}

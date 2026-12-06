@@ -241,9 +241,11 @@
     var q = soalSekarang(), main = $('#x-main'), html = '';
     var tipeTxt = q.tipe === 'pg' ? 'Pilih satu jawaban' : q.tipe === 'pgk' ? 'Pilih semua yang benar' : 'Tentukan Benar atau Salah';
     html += '<article class="qcard"><div class="qhead"><span class="qno">Soal ' + (S.idx + 1) + '</span><span class="badge' + (q.tipe === 'pgk' ? ' k' : '') + '">' + tipeTxt + '</span></div>';
-    html += '<p class="qtext">' + fmt(q.soal) + '</p>';
+    var bagian = String(q.soal || '').split('[GAMBAR]');
+    html += '<p class="qtext">' + fmt(bagian[0]) + '</p>';
     var gs = daftarGambar(q);
     if (gs.length) html += '<div class="qimgs">' + gs.map(function (g) { return '<img data-g="' + esc(g) + '" src="' + srcGambar(g) + '" alt="Gambar soal ' + (S.idx + 1) + '">'; }).join('') + '</div><p class="zoomhint">Ketuk gambar untuk memperbesar.</p>';
+    if (bagian.length > 1) html += '<p class="qtext">' + fmt(bagian.slice(1).join('[GAMBAR]')) + '</p>';
     var v = S.jawaban[q.no] || '';
     if (q.tipe === 'pg') {
       html += (q.opsi || []).map(function (o, i) { var L = 'ABCDE'.charAt(i); return '<button class="opt' + (v === L ? ' on' : '') + '" data-v="' + L + '"><span class="m">' + L + '</span><span class="tx">' + fmt(o) + '</span></button>'; }).join('');

@@ -253,7 +253,8 @@
         doc.text(st.label + '  (' + num2(st.fraksi * b) + '/' + num2(b) + ')', W - M, ctx.y, { align: 'right' });
         ctx.y += 2.5;
         doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.3); doc.line(M, ctx.y, M + CW, ctx.y); ctx.y += 5;
-        tulis(q.soal || '', { size: 9.5, after: 1.5 });
+        var bagian = String(q.soal || '').split('[GAMBAR]');
+        tulis(bagian[0], { size: 9.5, after: 1.5 });
         var g = GAMBAR[q.no];
         if (g) {
           var gw = Math.min(100, CW), gh = gw * g.h / g.w;
@@ -261,6 +262,7 @@
           pastikan(gh + 4);
           try { doc.addImage(g.url, g.url.indexOf('image/png') >= 0 ? 'PNG' : 'JPEG', M, ctx.y, gw, gh); ctx.y += gh + 3; } catch (e) {}
         }
+        if (bagian.length > 1) tulis(bagian.slice(1).join(' '), { size: 9.5, after: 1.5 });
         (q.opsi || []).forEach(function (op, i) {
           var lab = q.tipe === 'pg' ? HURUF.charAt(i) + '. ' : (i + 1) + '. ';
           tulis(lab + op, { size: 9.5, indent: 4, after: 0.6 });

@@ -178,7 +178,7 @@
       font(doc, 9.5, 'normal');
       doc.text(T((siswa.kelas || '-') + '  /  ' + (siswa.nisn || '-')), M + 30, 32);
       doc.text(T(namaPaket(P)), M + 30, 38);
-      doc.text(T(String(H.selesai || '-') + (H.durasi_menit != null ? '  ·  ' + num(H.durasi_menit) + ' menit' : '')), M + 30, 44);
+      doc.text(T(String(H.selesai || '-').split(' GMT')[0] + (H.durasi_menit != null ? '  ·  ' + num(H.durasi_menit) + ' menit' : '')), M + 30, 44);
       var bx = W - M - 46;
       doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.4); doc.roundedRect(bx, 22, 46, 25, 2, 2, 'S');
       font(doc, 7.5, 'normal', MUTED); doc.text('NILAI AKHIR', bx + 23, 27, { align: 'center' });
@@ -208,7 +208,8 @@
       });
       var y = doc.lastAutoTable.finalY + 6;
       var bahas = soal.filter(function (q) { return q.pembahasan; });
-      if (bahas.length && y < Hh - 40) {
+      if (bahas.length) {
+        if (y > Hh - 40) { doc.addPage(); y = 18; }
         font(doc, 10, 'bold', NAVY); doc.text('Pembahasan singkat', M, y); y += 5;
         font(doc, 8, 'normal');
         bahas.forEach(function (q) {

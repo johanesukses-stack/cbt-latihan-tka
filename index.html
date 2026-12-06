@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16324F">
+<meta name="robots" content="noindex,nofollow">
+<title>LATIHAN TKA KELAS 6 MI HUSNAYAIN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ MASUK (NISN) ============ -->
+<main id="s-login" class="screen">
+  <header class="hero"><div class="wrap">
+    <span class="logo-wrap"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+    <span class="eyebrow">MI Husnayain Sleman</span>
+    <h1 data-judul>LATIHAN TKA KELAS 6 MI HUSNAYAIN</h1>
+    <p data-sub>Memuat…</p>
+    <p class="sub" style="margin-top:4px">Latihan persiapan TKA — kerjakan dengan jujur dan mandiri</p>
+  </div></header>
+  <div class="wrap">
+    <form class="sheet" id="f-login" autocomplete="off">
+      <h2>Masuk</h2>
+      <p class="sub">Masukkan NISN kamu untuk melihat paket latihan.</p>
+      <label class="f" for="nisn">NISN</label>
+      <input class="inp" id="nisn" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="10 angka" autocomplete="off" required>
+      <div id="m-login" class="msg" hidden></div>
+      <div style="height:16px"></div>
+      <button class="btn" id="b-login" type="submit">Lihat Paket Latihan</button>
+      <div class="chips"><span class="chip">Bisa lewat HP</span><span class="chip">Jawaban tersimpan otomatis</span></div>
+    </form>
+  </div>
+  <div class="foot">MI Husnayain Sleman · <a href="guru.html" style="color:inherit;opacity:.7">Guru</a></div>
+</main>
+
+<!-- ============ DAFTAR PAKET ============ -->
+<main id="s-paket" class="screen" hidden>
+  <header class="hero"><div class="wrap">
+    <span class="logo-wrap md"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+    <span class="eyebrow">Selamat datang</span>
+    <h1 id="pl-nama">—</h1>
+    <p id="pl-kelas">—</p>
+  </div></header>
+  <div class="wrap">
+    <section class="sheet">
+      <h2>Pilih paket latihan</h2>
+      <p class="sub"><b id="pl-count"></b> untuk kelasmu. <b>Ketuk salah satu paket</b> lalu masukkan token dari gurumu.</p>
+      <div id="pl-list"></div>
+      <div style="height:6px"></div>
+      <button class="btn line" id="b-pl-batal">Bukan saya / keluar</button>
+      <div id="m-paket" class="msg err" hidden></div>
+    </section>
+  </div>
+  <div class="foot">MI Husnayain Sleman</div>
+</main>
+
+<!-- ============ PETUNJUK ============ -->
+<main id="s-brief" class="screen" hidden>
+  <header class="hero"><div class="wrap">
+    <span class="logo-wrap md"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+    <span class="eyebrow">Petunjuk pengerjaan</span>
+    <h1 id="br-paket">—</h1>
+    <p id="br-siswa">—</p>
+  </div></header>
+  <div class="wrap">
+    <section class="sheet">
+      <h2 data-judul>LATIHAN TKA KELAS 6 MI HUSNAYAIN</h2>
+      <div class="meta-grid">
+        <div class="stat"><b id="br-mapel">—</b><span>Mata pelajaran</span></div>
+        <div class="stat"><b id="br-durasi">—</b><span>Waktu pengerjaan</span></div>
+        <div class="stat"><b id="br-jumlah">—</b><span>Jumlah soal</span></div>
+      </div>
+      <ol class="rules">
+        <li><span class="n">1</span><span>Kerjakan <b>mandiri dan jujur</b>. Jangan meminta bantuan orang lain.</span></li>
+        <li><span class="n">2</span><span><b>Timer berjalan</b> sejak kamu menekan tombol Mulai. Bila waktu habis, jawaban dikirim otomatis.</span></li>
+        <li><span class="n">3</span><span><b>Jawaban tersimpan otomatis.</b> Jika HP mati atau macet, masuk lagi dengan NISN dan token yang sama untuk melanjutkan.</span></li>
+        <li><span class="n">4</span><span>Ada tiga jenis soal: <b>pilih satu</b>, <b>centang semua yang benar</b>, dan <b>Benar/Salah</b> tiap pernyataan.</span></li>
+        <li><span class="n">5</span><span>Selama mengerjakan, jangan membuka aplikasi atau tab lain. Setelah selesai, ketuk <b>Daftar</b> lalu <b>Kumpulkan Jawaban</b>.</span></li>
+      </ol>
+      <div style="height:8px"></div>
+      <button class="btn" id="b-mulai">Mulai Mengerjakan</button>
+      <div style="height:10px"></div>
+      <button class="btn line" id="b-batal">Kembali ke daftar paket</button>
+      <div id="m-brief" class="msg err" hidden></div>
+    </section>
+  </div>
+  <div class="foot">MI Husnayain Sleman</div>
+</main>
+
+<!-- ============ SELESAI ============ -->
+<main id="s-done" class="screen" hidden>
+  <header class="hero"><div class="wrap">
+    <span class="logo-wrap md"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+    <span class="eyebrow">Jawaban terkirim ✓</span>
+    <h1 id="dn-nama">—</h1>
+    <p id="dn-kelas"></p>
+  </div></header>
+  <div class="wrap"><section class="sheet center">
+    <img class="logo-plain" src="assets/logo-husnayain.png" alt="Logo MI Husnayain">
+    <h2>Terima kasih, latihan selesai</h2>
+    <div id="dn-nilai-box" hidden><p class="sub" style="margin:8px 0 0">Nilai kamu</p><div class="score" id="dn-nilai">—</div></div>
+    <div class="kv" id="dn-kv"></div>
+    <button class="btn" id="b-dn-paket">Kembali ke Daftar Paket</button>
+    <div style="height:10px"></div>
+    <button class="btn line" id="b-dn">Selesai</button>
+    <p class="sub" style="margin-top:14px">Jawabanmu sudah tersimpan di guru. Kamu boleh menutup halaman ini.</p>
+  </section></div>
+</main>
+
+<!-- ============ UJIAN ============ -->
+<section id="exam" hidden>
+  <div class="top">
+    <div class="t-left">
+      <span class="logo-wrap sm"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+      <div class="tt"><b id="x-paket">—</b><span id="x-siswa">—</span></div>
+    </div>
+    <div class="timer" id="x-timer">--:--</div>
+    <div class="t-right"><button class="ib" id="x-list" aria-label="Daftar soal">Daftar</button></div>
+  </div>
+  <div class="prog"><i id="x-prog"></i></div>
+  <div class="bar2"><span class="save"><i class="dot" id="x-dot"></i><span id="x-save">Tersimpan</span></span><span id="x-no">Soal 1/30</span><span id="x-count"></span></div>
+  <div class="body">
+    <div class="main" id="x-main"></div>
+    <aside class="side" id="x-side" aria-label="Navigasi nomor soal"></aside>
+  </div>
+  <div class="bar">
+    <button id="x-prev">◀ Sebelumnya</button>
+    <button id="x-ragu" class="rg">Tandai</button>
+    <button id="x-next" class="nx">Berikutnya ▶</button>
+  </div>
+</section>
+
+<div id="layer"></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

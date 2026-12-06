@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex,nofollow">
+<title>Halaman Guru — LATIHAN TKA KELAS 6 MI HUSNAYAIN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/guru.css">
+</head>
+<body>
+<div id="g-login" class="login-box">
+  <span class="logo-wrap lg"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+  <h2>Halaman Guru</h2>
+  <p class="sub" data-judul>LATIHAN TKA KELAS 6 MI HUSNAYAIN</p>
+  <form id="g-form"><label class="f" for="pin">PIN guru</label>
+  <input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" required>
+  <div id="g-msg" class="msg err" hidden></div><div style="height:14px"></div>
+  <button class="btn full" type="submit" id="g-btn">Masuk</button></form>
+  <p class="small" style="margin-top:14px"><a href="index.html">← Halaman siswa</a></p>
+</div>
+
+<div id="g-app" class="g-layout" hidden>
+  <aside class="g-side">
+    <div class="brand">
+      <span class="logo-wrap"><img src="assets/logo-husnayain.png" alt="Logo MI Husnayain"></span>
+      <div><b id="g-brand-judul">Latihan TKA Kelas 6</b><br><span>MI Husnayain Sleman</span></div>
+    </div>
+    <nav class="g-nav" id="g-nav">
+      <button data-t="dashboard" class="on">Dashboard</button>
+      <button data-t="paket">Paket &amp; Token</button>
+      <button data-t="monitoring">Monitoring</button>
+      <button data-t="hasil">Hasil</button>
+      <button data-t="analisis">Analisis Soal</button>
+      <button data-t="peringkat">Peringkat</button>
+      <button data-t="siswa">Siswa</button>
+      <button data-t="ortu">Kirim ke Ortu</button>
+      <button data-t="pengaturan">Pengaturan</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="side-foot">Halaman guru · Latihan TKA</div>
+  </aside>
+  <main class="g-main">
+    <div class="g-top">
+      <div><h1 id="g-judul">—</h1><p id="g-sub">—</p></div>
+      <div class="g-tools">
+        <label for="g-pk">Paket:</label>
+        <select id="g-pk" title="Paket yang dilihat"></select>
+        <button class="btn sm sec" id="g-ref">Muat ulang</button>
+        <button class="btn sm line" id="g-out">Keluar</button>
+      </div>
+    </div>
+    <section id="t-dashboard"></section>
+    <section id="t-paket" hidden></section>
+    <section id="t-monitoring" hidden></section>
+    <section id="t-hasil" hidden></section>
+    <section id="t-analisis" hidden></section>
+    <section id="t-peringkat" hidden></section>
+    <section id="t-siswa" hidden></section>
+    <section id="t-ortu" hidden></section>
+    <section id="t-pengaturan" hidden></section>
+  </main>
+</div>
+<div id="layer"></div>
+<script src="js/config.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/guru.js"></script>
+</body>
+</html>

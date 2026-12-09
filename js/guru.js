@@ -165,11 +165,11 @@
         var status = p.status || p.keadaan || '-';
         var tampil = p.tampil === 'tidak' ? 'Tidak' : 'Ya';
         var tombolTampil = p.tampil === 'tidak'
-          ? '<button class="btn sm line" data-tampil="' + esc(k) + '" data-nilai="ya">Tampilkan</button>'
-          : '<button class="btn sm line" data-tampil="' + esc(k) + '" data-nilai="tidak">Sembunyikan</button>';
+          ? '<button class="btn sm" data-tampil="' + esc(k) + '" data-nilai="ya">Tampilkan</button>'
+          : '<button class="btn sm" data-tampil="' + esc(k) + '" data-nilai="tidak">Sembunyikan</button>';
         h += '<tr' + (k === PK ? ' style="background:#FFF7F0"' : '') + '><td><b>' + esc(k) + '</b></td><td>' + esc(p.nama || '') + '</td><td>' + esc(p.mapel || '') + '</td>'
           + '<td><code>' + esc(p.token || '-') + '</code></td><td class="n">' + esc(p.durasi_menit != null ? p.durasi_menit + ' mnt' : '-') + '</td><td>' + esc(status) + '</td><td>' + tampil + '</td>'
-          + '<td class="noprint"><button class="btn sm line" data-ubah="' + esc(k) + '">Ubah</button> ' + tombolTampil + '</td></tr>';
+          + '<td class="noprint"><button class="btn sm" data-ubah="' + esc(k) + '">Ubah</button> ' + tombolTampil + '</td></tr>';
       });
       h += '</table></div><p class="small">Token ditampilkan agar mudah dibagikan ke siswa. Ubah token, durasi, atau status lewat tombol Ubah (tersimpan ke server). Paket yang disembunyikan tidak muncul di daftar siswa; MURID COBA tetap melihat semua paket.</p><div id="p-form"></div>';
     }

@@ -244,8 +244,14 @@
     var bagian = String(q.soal || '').split('[GAMBAR]');
     html += '<p class="qtext">' + fmt(bagian[0]) + '</p>';
     var gs = daftarGambar(q);
-    if (gs.length) html += '<div class="qimgs">' + gs.map(function (g) { return '<img data-g="' + esc(g) + '" src="' + srcGambar(g) + '" alt="Gambar soal ' + (S.idx + 1) + '">'; }).join('') + '</div><p class="zoomhint">Ketuk gambar untuk memperbesar.</p>';
-    if (bagian.length > 1) html += '<p class="qtext">' + fmt(bagian.slice(1).join('[GAMBAR]')) + '</p>';
+    gs.forEach(function (g, i) {
+      html += '<div class="qimgs"><img data-g="' + esc(g) + '" src="' + srcGambar(g) + '" alt="Gambar soal ' + (S.idx + 1) + '"></div>';
+      if (i === 0) html += '<p class="zoomhint">Ketuk gambar untuk memperbesar.</p>';
+      if (i + 1 < bagian.length && String(bagian[i + 1]).trim()) html += '<p class="qtext">' + fmt(bagian[i + 1]) + '</p>';
+    });
+    for (var j = gs.length + 1; j < bagian.length; j++) {
+      if (String(bagian[j]).trim()) html += '<p class="qtext">' + fmt(bagian[j]) + '</p>';
+    }
     var v = S.jawaban[q.no] || '';
     if (q.tipe === 'pg') {
       html += (q.opsi || []).map(function (o, i) { var L = 'ABCDE'.charAt(i); return '<button class="opt' + (v === L ? ' on' : '') + '" data-v="' + L + '"><span class="m">' + L + '</span><span class="tx">' + fmt(o) + '</span></button>'; }).join('');

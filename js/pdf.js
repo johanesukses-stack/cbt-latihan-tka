@@ -165,19 +165,22 @@
   function muatGambarSoal(soal) {
     var peta = {};
     var janji = (soal || []).filter(function (q) { return q.gambar; }).map(function (q) {
-      return fetch('gambar/' + q.gambar).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
-        return new Promise(function (res) {
-          var fr = new FileReader();
-          fr.onload = function () {
-            var img = new Image();
-            img.onload = function () { peta[q.no] = { url: fr.result, w: img.naturalWidth, h: img.naturalHeight }; res(); };
-            img.onerror = function () { res(); };
-            img.src = fr.result;
-          };
-          fr.onerror = function () { res(); };
-          fr.readAsDataURL(b);
-        });
-      }).catch(function () { return null; });
+      var daftar = String(q.gambar).split(';').map(function (x) { return x.trim(); }).filter(Boolean);
+      return Promise.all(daftar.map(function (g) {
+        return fetch('gambar/' + g).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+          return new Promise(function (res) {
+            var fr = new FileReader();
+            fr.onload = function () {
+              var img = new Image();
+              img.onload = function () { res({ url: fr.result, w: img.naturalWidth, h: img.naturalHeight }); };
+              img.onerror = function () { res(null); };
+              img.src = fr.result;
+            };
+            fr.onerror = function () { res(null); };
+            fr.readAsDataURL(b);
+          });
+        }).catch(function () { return null; });
+      })).then(function (arr) { peta[q.no] = arr.filter(Boolean); });
     });
     return Promise.all(janji).then(function () { return peta; });
   }
@@ -255,14 +258,17 @@
         doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.3); doc.line(M, ctx.y, M + CW, ctx.y); ctx.y += 5;
         var bagian = String(q.soal || '').split('[GAMBAR]');
         tulis(bagian[0], { size: 9.5, after: 1.5 });
-        var g = GAMBAR[q.no];
-        if (g) {
+        var gs = GAMBAR[q.no] || [];
+        gs.forEach(function (g, i) {
           var gw = Math.min(100, CW), gh = gw * g.h / g.w;
           if (gh > 65) { gh = 65; gw = gh * g.w / g.h; }
           pastikan(gh + 4);
           try { doc.addImage(g.url, g.url.indexOf('image/png') >= 0 ? 'PNG' : 'JPEG', M, ctx.y, gw, gh); ctx.y += gh + 3; } catch (e) {}
+          if (i + 1 < bagian.length && String(bagian[i + 1]).trim()) tulis(bagian[i + 1], { size: 9.5, after: 1.5 });
+        });
+        for (var j = gs.length + 1; j < bagian.length; j++) {
+          if (String(bagian[j]).trim()) tulis(bagian[j], { size: 9.5, after: 1.5 });
         }
-        if (bagian.length > 1) tulis(bagian.slice(1).join(' '), { size: 9.5, after: 1.5 });
         (q.opsi || []).forEach(function (op, i) {
           var lab = q.tipe === 'pg' ? HURUF.charAt(i) + '. ' : (i + 1) + '. ';
           tulis(lab + op, { size: 9.5, indent: 4, after: 0.6 });

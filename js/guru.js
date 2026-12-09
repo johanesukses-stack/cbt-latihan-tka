@@ -159,19 +159,33 @@
     var L = D.paket_list || [], h = '';
     if (!L.length) h += '<div class="msg info">Belum ada paket. Paket dibuat di Google Sheet DB.</div>';
     else {
-      h += '<div class="tw"><table class="t"><tr><th>Kode</th><th>Nama Paket</th><th>Mapel</th><th>Token</th><th class="n">Durasi</th><th>Status</th><th class="noprint">Ubah</th></tr>';
+      h += '<div class="tw"><table class="t"><tr><th>Kode</th><th>Nama Paket</th><th>Mapel</th><th>Token</th><th class="n">Durasi</th><th>Status</th><th>Tampil</th><th class="noprint">Ubah</th></tr>';
       L.forEach(function (p) {
         var k = kodePaket(p);
         var status = p.status || p.keadaan || '-';
+        var tampil = p.tampil === 'tidak' ? 'Tidak' : 'Ya';
+        var tombolTampil = p.tampil === 'tidak'
+          ? '<button class="btn sm line" data-tampil="' + esc(k) + '" data-nilai="ya">Tampilkan</button>'
+          : '<button class="btn sm line" data-tampil="' + esc(k) + '" data-nilai="tidak">Sembunyikan</button>';
         h += '<tr' + (k === PK ? ' style="background:#FFF7F0"' : '') + '><td><b>' + esc(k) + '</b></td><td>' + esc(p.nama || '') + '</td><td>' + esc(p.mapel || '') + '</td>'
-          + '<td><code>' + esc(p.token || '-') + '</code></td><td class="n">' + esc(p.durasi_menit != null ? p.durasi_menit + ' mnt' : '-') + '</td><td>' + esc(status) + '</td>'
-          + '<td class="noprint"><button class="btn sm line" data-ubah="' + esc(k) + '">Ubah</button></td></tr>';
+          + '<td><code>' + esc(p.token || '-') + '</code></td><td class="n">' + esc(p.durasi_menit != null ? p.durasi_menit + ' mnt' : '-') + '</td><td>' + esc(status) + '</td><td>' + tampil + '</td>'
+          + '<td class="noprint"><button class="btn sm line" data-ubah="' + esc(k) + '">Ubah</button> ' + tombolTampil + '</td></tr>';
       });
-      h += '</table></div><p class="small">Token ditampilkan agar mudah dibagikan ke siswa. Ubah token, durasi, atau status lewat tombol Ubah (tersimpan ke server).</p><div id="p-form"></div>';
+      h += '</table></div><p class="small">Token ditampilkan agar mudah dibagikan ke siswa. Ubah token, durasi, atau status lewat tombol Ubah (tersimpan ke server). Paket yang disembunyikan tidak muncul di daftar siswa; MURID COBA tetap melihat semua paket.</p><div id="p-form"></div>';
     }
     var el = $('#t-paket'); el.innerHTML = h;
     $$('[data-ubah]', el).forEach(function (b) {
       b.onclick = function () { formPaket(L.filter(function (p) { return kodePaket(p) === b.dataset.ubah; })[0]); };
+    });
+    $$('[data-tampil]', el).forEach(function (b) {
+      b.onclick = function () {
+        b.disabled = true;
+        api('guru_paket_set', { pk: b.dataset.tampil, field: 'tampil', value: b.dataset.nilai }).then(function (r) {
+          if (!r.ok) throw new Error(r.error || 'Gagal mengubah tampil.');
+          return muat();
+        }).then(function () { toast('Paket ' + b.dataset.tampil + ' diperbarui'); })
+          .catch(function (e) { b.disabled = false; toast(e.message); });
+      };
     });
   }
   function formPaket(p) {
@@ -182,6 +196,9 @@
       + '<label>Durasi (menit)<input id="pf-dur" type="number" min="5" value="' + esc(p.durasi_menit != null ? p.durasi_menit : 90) + '"></label>'
       + '<label>Status<select id="pf-status">'
       + ['aktif', 'buka', 'tutup', 'draf', 'arsip'].map(function (s) { return '<option value="' + s + '"' + (String(p.status || p.keadaan || '') === s ? ' selected' : '') + '>' + s + '</option>'; }).join('')
+      + '</select></label>'
+      + '<label>Tampil di daftar siswa<select id="pf-tampil">'
+      + ['ya', 'tidak'].map(function (s) { return '<option value="' + s + '"' + (String(p.tampil || 'ya') === s ? ' selected' : '') + '>' + (s === 'ya' ? 'Ya — tampil' : 'Tidak — sembunyikan') + '</option>'; }).join('')
       + '</select></label></div>'
       + '<div style="height:10px"></div><button class="btn sm" id="pf-simpan">Simpan Perubahan</button> <button class="btn sm line" id="pf-batal">Batal</button>'
       + '<p class="small">Hanya kolom yang berubah yang dikirim ke server (satu per satu).</p></div>';
@@ -190,10 +207,11 @@
     $('#pf-simpan').onclick = function () {
       var btn = this; btn.disabled = true; btn.textContent = 'Menyimpan…';
       var tugas = [];
-      var tokenBaru = $('#pf-token').value.trim(), durBaru = $('#pf-dur').value, statusBaru = $('#pf-status').value;
+      var tokenBaru = $('#pf-token').value.trim(), durBaru = $('#pf-dur').value, statusBaru = $('#pf-status').value, tampilBaru = $('#pf-tampil').value;
       if (tokenBaru !== String(p.token || '')) tugas.push({ field: 'token', value: tokenBaru });
       if (String(durBaru) !== String(p.durasi_menit != null ? p.durasi_menit : '')) tugas.push({ field: 'durasi_menit', value: Number(durBaru) || durBaru });
       if (statusBaru !== String(p.status || p.keadaan || '')) tugas.push({ field: 'status', value: statusBaru });
+      if (tampilBaru !== String(p.tampil || 'ya')) tugas.push({ field: 'tampil', value: tampilBaru });
       if (!tugas.length) { btn.disabled = false; btn.textContent = 'Simpan Perubahan'; toast('Tidak ada perubahan.'); return; }
       tugas.reduce(function (pr, t) {
         return pr.then(function () {

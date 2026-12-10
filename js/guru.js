@@ -118,11 +118,27 @@
       render();
     });
   }
+  var monTimer = null, tickTimer = null;
+  function stopMonTimer() { if (monTimer) { clearInterval(monTimer); monTimer = null; } if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
+  function tickSisa() {
+    var now = Date.now();
+    $$('[data-sisa]').forEach(function (el) {
+      var dl = Number(el.getAttribute('data-sisa')) || 0;
+      el.textContent = sisaStr(dl - now);
+      if (dl - now <= 0) el.className = 'tag b';
+    });
+  }
   function gantiTab(t) {
     tab = t;
+    stopMonTimer();
     $$('#g-nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
     ['dashboard', 'paket', 'monitoring', 'hasil', 'analisis', 'peringkat', 'siswa', 'ortu', 'pengaturan'].forEach(function (x) { $('#t-' + x).hidden = x !== t; });
     render();
+    if (t === 'monitoring') {
+      tickSisa();
+      tickTimer = setInterval(tickSisa, 1000);
+      monTimer = setInterval(function () { if (document.visibilityState !== 'hidden') muat().catch(function () {}); }, 30000);
+    }
   }
   function render() {
     if (!D) return;
@@ -223,27 +239,63 @@
   }
 
   /* ---------- Monitoring ---------- */
+  function statusByNisn(nisn) {
+    var L = D.status || [];
+    for (var i = 0; i < L.length; i++) { if (String(L[i].nisn) === String(nisn)) return L[i]; }
+    return null;
+  }
+  function hitungTerjawab(jawaban) {
+    var n = 0;
+    for (var k in (jawaban || {})) { if (!kosongAns(jawaban[k])) n++; }
+    return n;
+  }
+  function sisaStr(ms) {
+    if (ms == null || isNaN(ms)) return '—';
+    if (ms <= 0) return 'Waktu habis';
+    var s = Math.floor(ms / 1000);
+    return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+  }
   function keadaanSiswa(x) {
     var h = hasilByNisn(x.nisn);
-    if (h && (h.selesai || h.nilai != null)) return { k: 'selesai', nilai: h.nilai };
-    if (h) return { k: 'mengerjakan', nilai: null };
-    var st = String(x.status || x.keadaan || '').toLowerCase();
-    if (st === 'selesai') return { k: 'selesai', nilai: x.nilai != null ? x.nilai : null };
-    if (st === 'mengerjakan' || st === 'berlangsung') return { k: 'mengerjakan', nilai: null };
-    return { k: 'belum', nilai: null };
+    if (h && (h.selesai || h.nilai != null)) return { k: 'selesai', nilai: h.nilai, st: statusByNisn(x.nisn) };
+    var s = statusByNisn(x.nisn);
+    if (s && String(s.status || '').toLowerCase() === 'selesai') return { k: 'selesai', nilai: null, st: s };
+    if (s && (String(s.status || '').toLowerCase() === 'mengerjakan' || String(s.status || '').toLowerCase() === 'berlangsung')) return { k: 'mengerjakan', nilai: null, st: s };
+    return { k: 'belum', nilai: null, st: s };
   }
   function rMonitoring() {
     var nyata = siswaNyata();
-    var rows = nyata.filter(function (x) { return !filterKelas || x.kelas === filterKelas; });
+    var P = paketAktif();
+    var durasiMs = (Number(P.durasi_menit) || 0) * 60000;
+    var totalSoal = (D.soal || []).length;
     var cS = 0, cM = 0, cB = 0;
     nyata.forEach(function (x) { var k = keadaanSiswa(x).k; if (k === 'selesai') cS++; else if (k === 'mengerjakan') cM++; else cB++; });
     var h = '<div class="cards"><div class="stat"><b>' + nyata.length + '</b><span>Siswa</span></div><div class="stat"><b>' + cS + '</b><span>Selesai</span></div><div class="stat"><b>' + cM + '</b><span>Mengerjakan</span></div><div class="stat"><b>' + cB + '</b><span>Belum</span></div></div>';
-    h += '<div class="row"><select id="f-kelas">' + kelasOpt() + '</select><span class="small">Paket <b>' + esc(PK || '-') + '</b> · siswa uji tidak dihitung.</span></div>';
-    h += '<div class="tw"><table class="t"><tr><th>No</th><th>Nama</th><th>Kelas</th><th>NISN</th><th>Keadaan</th><th class="n">Nilai</th></tr>';
+    h += '<div class="row"><select id="f-kelas">' + kelasOpt() + '</select><span class="small">Paket <b>' + esc(PK || '-') + '</b> · siswa uji tidak dihitung. Diperbarui otomatis tiap 30 detik selama tab ini dibuka.</span></div>';
+    var urut = { mengerjakan: 0, selesai: 1, belum: 2 };
+    var rows = nyata.filter(function (x) { return !filterKelas || x.kelas === filterKelas; }).sort(function (a, b) {
+      var ka = keadaanSiswa(a).k, kb = keadaanSiswa(b).k;
+      return (urut[ka] - urut[kb]) || String(a.kelas + a.nama).localeCompare(String(b.kelas + b.nama));
+    });
+    h += '<div class="tw"><table class="t"><tr><th>No</th><th>Nama</th><th>Kelas</th><th>Keadaan</th><th>Dijawab</th><th>Sisa waktu</th><th>Terakhir simpan</th><th class="n">Nilai</th></tr>';
     rows.forEach(function (x, i) {
       var st = keadaanSiswa(x);
       var tg = st.k === 'selesai' ? '<span class="tag ok">Selesai</span>' : st.k === 'mengerjakan' ? '<span class="tag w">Mengerjakan</span>' : '<span class="tag">Belum</span>';
-      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.kelas) + '</td><td>' + esc(x.nisn) + '</td><td>' + tg + '</td><td class="n">' + (st.nilai != null ? '<b>' + num(st.nilai) + '</b>' : '') + '</td></tr>';
+      var dijawab = '—', sisa = '—', simpan = '—';
+      if (st.k === 'mengerjakan' && st.st) {
+        var tj = Number(st.st.terjawab) || 0, tot = Number(st.st.total) || totalSoal || 0;
+        var pct = tot ? Math.round(tj / tot * 100) : 0;
+        dijawab = '<div class="pbar"><i style="width:' + pct + '%"></i></div>' + tj + ' / ' + tot;
+        if (durasiMs && Number(st.st.mulai_ms)) {
+          var dl = Number(st.st.mulai_ms) + durasiMs;
+          sisa = '<span data-sisa="' + dl + '">' + sisaStr(dl - Date.now()) + '</span>';
+        }
+        simpan = Number(st.st.simpan_ms) ? jamStr(Number(st.st.simpan_ms)) : '—';
+      } else if (st.k === 'selesai') {
+        var rec = hasilByNisn(x.nisn);
+        if (rec) dijawab = hitungTerjawab(jawabanOf(rec)) + ' / ' + (totalSoal || 0);
+      }
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama) + '</td><td>' + esc(x.kelas) + '</td><td>' + tg + '</td><td style="min-width:150px">' + dijawab + '</td><td class="n">' + sisa + '</td><td class="n">' + simpan + '</td><td class="n">' + (st.nilai != null ? '<b>' + num(st.nilai) + '</b>' : '') + '</td></tr>';
     });
     $('#t-monitoring').innerHTML = h + '</table></div>';
     $('#f-kelas').onchange = function () { filterKelas = this.value; rMonitoring(); };

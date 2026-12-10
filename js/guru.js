@@ -106,13 +106,19 @@
   $('#sheet-keluar').onclick = function () { tutupSheet(); $('#g-out').click(); };
   $('#g-pk').onchange = function () { PK = this.value; muat().catch(function (e) { toast(e.message); }); };
 
+  var muatSeq = 0;
   function muat() {
+    var seq = ++muatSeq;
     return api('guru', { pk: PK }).then(function (r) {
+      if (seq !== muatSeq) return;
       if (!r.ok) throw new Error(r.error || r.pesan || 'PIN salah atau gagal memuat data.');
       D = r;
       var list = r.paket_list || [];
       if (r.pk && list.some(function (p) { return kodePaket(p) === r.pk; })) PK = r.pk;
-      else if (!PK || !list.some(function (p) { return kodePaket(p) === PK; })) PK = list.length ? kodePaket(list[0]) : '';
+      else if (!PK || !list.some(function (p) { return kodePaket(p) === PK; })) {
+        var buka = list.filter(function (p) { var st = String(p.status || '').toLowerCase().trim(); return (st === 'aktif' || st === 'buka') && String(p.tampil || '').toLowerCase().trim() === 'ya'; });
+        PK = buka.length ? kodePaket(buka[0]) : (list.length ? kodePaket(list[0]) : '');
+      }
       var judul = (r.pengaturan && r.pengaturan.judul) || 'LATIHAN TKA KELAS 6 MI HUSNAYAIN';
       $('#g-login').hidden = true; $('#g-app').hidden = false;
       $('#g-judul').textContent = judul;

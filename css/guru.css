@@ -117,10 +117,29 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 @media (max-width:860px){
   .g-layout{flex-direction:column}
   .g-side{flex:none;width:100%;height:auto;position:static;padding:14px}
-  .g-side .brand{flex-direction:row;align-items:center}
-  .g-nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
-  .g-nav button{white-space:nowrap}
+  .g-side .brand{flex-direction:row;align-items:center;padding-bottom:0;border-bottom:0;margin-bottom:0}
+  .g-nav{display:none}
   .g-side .spacer,.g-side .side-foot{display:none}
-  .g-main{padding:14px 12px 36px}
+  .g-main{padding:14px 12px 96px}
+  .toast{bottom:84px}
+  .g-nav-bawah{display:flex}
 }
 @media print{.g-side,.g-tools,.noprint{display:none!important}.tw{overflow:visible}body{background:#fff}}
+
+/* ---------- navigasi bawah HP (model Pustaka Mulia) ---------- */
+.g-nav-bawah{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(22,50,79,.10)}
+.g-nav-bawah button{flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;font-size:11px;font-weight:700;color:var(--muted)}
+.g-nav-bawah button svg{width:23px;height:23px}
+.g-nav-bawah button.on{color:var(--orange-d)}
+.sheet-bg{position:fixed;inset:0;background:rgba(15,36,56,.55);z-index:70;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.buka{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}
+.sheet .peg{width:40px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 8px}
+.sheet .sheet-head{display:flex;align-items:center;justify-content:space-between}
+.sheet h3{margin:2px 0 6px;font-size:17px;color:var(--navy)}
+.sheet .x{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);padding:4px 8px}
+.sheet .grp{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:12px 0 2px}
+.sheet .item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:12px 6px;font-size:15px;font-weight:600;color:var(--ink);text-align:left}
+.sheet .item svg{width:22px;height:22px;color:var(--navy);flex:none}
+.sheet .item.keluar{color:var(--bad)}
+.sheet .item.keluar svg{color:var(--bad)}

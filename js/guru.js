@@ -96,6 +96,14 @@
   $('#g-out').onclick = function () { try { sessionStorage.removeItem('g_pin_tka'); } catch (x) {} location.reload(); };
   $('#g-ref').onclick = function () { linkCache = {}; waSiap = {}; muat().then(function () { toast('Data diperbarui'); }).catch(function (e) { toast(e.message); }); };
   $$('#g-nav button').forEach(function (b) { b.onclick = function () { gantiTab(b.dataset.t); }; });
+  $$('#g-nav-bawah button[data-t]').forEach(function (b) {
+    if (b.dataset.t === 'lainnya') { b.onclick = function () { bukaSheet(); }; return; }
+    b.onclick = function () { gantiTab(b.dataset.t); };
+  });
+  $$('#sheet-lainnya [data-t]').forEach(function (b) { b.onclick = function () { tutupSheet(); gantiTab(b.dataset.t); }; });
+  $('#sheet-x').onclick = function () { tutupSheet(); };
+  $('#sheet-bg').onclick = function (e) { if (e.target === this) tutupSheet(); };
+  $('#sheet-keluar').onclick = function () { tutupSheet(); $('#g-out').click(); };
   $('#g-pk').onchange = function () { PK = this.value; muat().catch(function (e) { toast(e.message); }); };
 
   function muat() {
@@ -128,10 +136,14 @@
       if (dl - now <= 0) el.className = 'tag b';
     });
   }
+  function tutupSheet() { var s = $('#sheet-bg'); if (s) s.classList.remove('buka'); }
+  function bukaSheet() { var s = $('#sheet-bg'); if (s) s.classList.add('buka'); }
   function gantiTab(t) {
     tab = t;
     stopMonTimer();
+    tutupSheet();
     $$('#g-nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+    $$('#g-nav-bawah button[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
     ['dashboard', 'paket', 'monitoring', 'hasil', 'analisis', 'peringkat', 'siswa', 'ortu', 'pengaturan'].forEach(function (x) { $('#t-' + x).hidden = x !== t; });
     render();
     if (t === 'monitoring') {

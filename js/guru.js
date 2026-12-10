@@ -319,21 +319,21 @@
     var h = '<div class="row"><button class="btn sm" id="b-csv">Unduh CSV</button><span class="small">Paket <b>' + esc(PK || '-') + '</b> · ketuk satu baris untuk melihat detail per soal.</span></div>';
     if (!rows.length) h += '<div class="msg info">Belum ada hasil masuk untuk paket ini.</div>';
     else {
-      h += '<div class="tw"><table class="t"><tr><th>No</th><th>Nama</th><th>Kelas</th><th class="n">Nilai</th><th class="n">Skor</th><th class="n">Durasi</th><th>Selesai</th><th>Ket.</th></tr>';
+      h += '<div class="tw"><table class="t"><tr><th>No</th><th>Nama</th><th>Kelas</th><th class="n">Nilai</th><th class="n">Durasi</th><th>Ket.</th></tr>';
       rows.forEach(function (r, i) {
         var ket = r.nilai == null ? '' : (Number(r.nilai) >= KKM ? '<span class="tag ok">Tuntas</span>' : '<span class="tag b">Belum tuntas</span>');
         var uji = isUji(r.nisn) ? ' <span class="tag uji">uji</span>' : '';
         h += '<tr class="click" data-nisn="' + esc(r.nisn) + '"><td>' + (i + 1) + '</td><td>' + esc(r.nama) + uji + '</td><td>' + esc(r.kelas) + '</td>'
-          + '<td class="n"><b>' + (r.nilai == null ? '' : num(r.nilai)) + '</b></td><td class="n">' + (r.skor == null ? '' : num2(r.skor) + (r.total_bobot != null ? ' / ' + num2(r.total_bobot) : '')) + '</td>'
-          + '<td class="n">' + (r.durasi_menit == null ? '' : num(r.durasi_menit) + ' mnt') + '</td><td>' + esc(r.selesai || '') + '</td><td>' + ket + '</td></tr>';
+          + '<td class="n"><b>' + (r.nilai == null ? '' : num(r.nilai)) + '</b></td>'
+          + '<td class="n">' + (r.durasi_menit == null ? '' : num(r.durasi_menit) + ' mnt') + '</td><td>' + ket + '</td></tr>';
       });
       h += '</table></div>';
     }
     var el = $('#t-hasil'); el.innerHTML = h;
     var bc = $('#b-csv');
     if (bc) bc.onclick = function () {
-      var out = [['No', 'Nama', 'Kelas', 'NISN', 'Nilai', 'Skor', 'Total Bobot', 'Durasi (menit)', 'Selesai', 'Keterangan']];
-      rows.forEach(function (r, i) { out.push([i + 1, r.nama, r.kelas, r.nisn, r.nilai == null ? '' : r.nilai, r.skor == null ? '' : r.skor, r.total_bobot == null ? '' : r.total_bobot, r.durasi_menit == null ? '' : r.durasi_menit, r.selesai || '', r.nilai == null ? '' : (Number(r.nilai) >= KKM ? 'Tuntas' : 'Belum tuntas')]); });
+      var out = [['No', 'Nama', 'Kelas', 'NISN', 'Nilai', 'Durasi (menit)', 'Keterangan']];
+      rows.forEach(function (r, i) { out.push([i + 1, r.nama, r.kelas, r.nisn, r.nilai == null ? '' : r.nilai, r.durasi_menit == null ? '' : r.durasi_menit, r.nilai == null ? '' : (Number(r.nilai) >= KKM ? 'Tuntas' : 'Belum tuntas')]); });
       simpanCSV(out, 'hasil-' + String(PK || 'paket').toLowerCase() + '-' + tglStr() + '.csv');
     };
     $$('tr.click', el).forEach(function (tr) { tr.onclick = function () { detailHasil(tr); }; });
@@ -350,7 +350,7 @@
       return '<tr><td>' + q.no + '</td><td>' + fmt(soalRingkas) + '</td><td>' + esc(teksJawaban(q, jawabanOf(rec)[q.no])) + '</td><td><b>' + esc(teksKunci(q)) + '</b></td><td>' + tag + '</td><td class="n">' + num2(st.fraksi * b) + ' / ' + num2(b) + '</td><td>' + esc(q.materi || '') + '</td></tr>';
     }).join('');
     var r = document.createElement('tr'); r.className = 'dt';
-    r.innerHTML = '<td colspan="8"><b>Detail — ' + esc(rec.nama) + ' (Kelas ' + esc(rec.kelas) + ')</b>'
+    r.innerHTML = '<td colspan="6"><b>Detail — ' + esc(rec.nama) + ' (Kelas ' + esc(rec.kelas) + ')</b>'
       + '<div class="tw" style="margin-top:8px"><table class="t"><tr><th>No</th><th>Soal (ringkas)</th><th>Jawaban siswa</th><th>Kunci</th><th>Benar/Salah</th><th class="n">Skor</th><th>Materi</th></tr>' + rows + '</table></div></td>';
     tr.parentNode.insertBefore(r, tr.nextSibling);
   }
@@ -381,10 +381,10 @@
     h += '<div class="podium">' + top.map(function (r, i) {
       return '<div class="pod r' + (i + 1) + '"><div class="rank">' + (i + 1) + '</div><b>' + esc(r.nama) + '</b><div class="nil">' + (r.nilai == null ? '-' : num(r.nilai)) + '</div><span>Kelas ' + esc(r.kelas) + (r.skor != null && r.total_bobot != null ? ' · skor ' + num2(r.skor) + '/' + num2(r.total_bobot) : '') + '</span></div>';
     }).join('') + '</div>';
-    h += '<div class="tw"><table class="t"><tr><th>Peringkat</th><th>Nama</th><th>Kelas</th><th class="n">Nilai</th><th class="n">Skor</th><th class="n">Durasi</th><th>Ket.</th></tr>';
+    h += '<div class="tw"><table class="t"><tr><th>Peringkat</th><th>Nama</th><th>Kelas</th><th class="n">Nilai</th><th class="n">Durasi</th><th>Ket.</th></tr>';
     rows.forEach(function (r, i) {
       var ket = r.nilai == null ? '' : (Number(r.nilai) >= KKM ? '<span class="tag ok">Tuntas</span>' : '<span class="tag b">Belum tuntas</span>');
-      h += '<tr><td><b>' + (i + 1) + '</b></td><td>' + esc(r.nama) + '</td><td>' + esc(r.kelas) + '</td><td class="n"><b>' + (r.nilai == null ? '' : num(r.nilai)) + '</b></td><td class="n">' + (r.skor == null ? '' : num2(r.skor) + (r.total_bobot != null ? ' / ' + num2(r.total_bobot) : '')) + '</td><td class="n">' + (r.durasi_menit == null ? '' : num(r.durasi_menit) + ' mnt') + '</td><td>' + ket + '</td></tr>';
+      h += '<tr><td><b>' + (i + 1) + '</b></td><td>' + esc(r.nama) + '</td><td>' + esc(r.kelas) + '</td><td class="n"><b>' + (r.nilai == null ? '' : num(r.nilai)) + '</b></td><td class="n">' + (r.durasi_menit == null ? '' : num(r.durasi_menit) + ' mnt') + '</td><td>' + ket + '</td></tr>';
     });
     $('#t-peringkat').innerHTML = h + '</table></div>';
   }

@@ -196,3 +196,35 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:var
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.1;font-size:.92em}
 .frac .n{border-bottom:1.5px solid currentColor;padding:0 .22em .06em}
 .frac .d{padding:.06em .22em 0}
+
+
+/* ---------- belajar konsep ---------- */
+.kp-bab{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;background:#fff}
+.kp-bab h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.kp-bab p{margin:0 0 10px;font-size:15.5px;line-height:1.65}
+.kp-bab ul{margin:0 0 4px;padding-left:20px;font-size:15.5px;line-height:1.65}
+.kp-bab li{margin:4px 0}
+.kp-contoh{background:var(--teal-l);border-radius:10px;padding:10px 12px}
+.kp-bar{display:flex;gap:3px;margin:10px 0}
+.kp-sel{flex:1;height:34px;border:2px solid var(--navy);border-radius:6px;background:#fff}
+.kp-sel.on{background:var(--orange)}
+.kp-cek{background:#FFF7ED;border-color:#FDBA74}
+.kp-cek details{margin-top:8px}
+.kp-cek summary{font-weight:700;color:var(--orange-d);cursor:pointer;padding:6px 0}
+
+.kp-bar-besar .kp-sel{height:52px;transition:background .45s ease,transform .45s ease}
+.kp-main{margin-top:12px;border:1.5px dashed #FDBA74;background:#FFF7ED;border-radius:12px;padding:12px 14px}
+.kp-main-judul{font-weight:800;color:var(--orange-d);margin:0 0 4px!important}
+.kp-w1-teks{text-align:center;font-size:17px!important}
+.kp-tombol{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.kp-tombol button{border:1.5px solid var(--orange);background:#fff;color:var(--orange-d);font-weight:700;border-radius:99px;padding:9px 14px;font-size:14.5px}
+.kp-tombol button:active{background:var(--orange);color:#fff}
+.kp-tombol button[disabled]{opacity:.45}
+.kp-kelereng{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0}
+.kp-grup{display:grid;grid-template-columns:repeat(5,26px);gap:5px;padding:8px;border:2px dashed var(--line);border-radius:12px;transition:background .45s ease,border-color .45s ease,transform .45s ease}
+.kp-grup.on{background:#FFF3E8;border-color:var(--orange);transform:translateY(-4px)}
+.kp-bola{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7DD3FC,#0369A1);display:block}
+.kp-grup.on .kp-bola{background:radial-gradient(circle at 35% 30%,#FDBA74,#EA580C)}
+@keyframes kpMasuk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kp-bab{animation:kpMasuk .5s ease both}
+.kp-bab:nth-child(2){animation-delay:.08s}.kp-bab:nth-child(3){animation-delay:.16s}.kp-bab:nth-child(4){animation-delay:.24s}.kp-bab:nth-child(5){animation-delay:.32s}.kp-bab:nth-child(6){animation-delay:.4s}

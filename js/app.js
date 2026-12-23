@@ -14,7 +14,7 @@
   function jamStr(ms) { var d = new Date(ms || Date.now()); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   function numId(x) { return String(Math.round(Number(x) * 10) / 10).replace('.', ','); }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-  function show(id) { ['s-login', 's-paket', 's-brief', 's-done'].forEach(function (x) { $('#' + x).hidden = (x !== id); }); $('#exam').hidden = true; window.scrollTo(0, 0); }
+  function show(id) { ['s-login', 's-paket', 's-konsep', 's-brief', 's-done'].forEach(function (x) { $('#' + x).hidden = (x !== id); }); $('#exam').hidden = true; window.scrollTo(0, 0); }
   function toast(msg, ms) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 2600); }
   function msg(el, text, kind) { el.hidden = !text; el.className = 'msg ' + (kind || 'err'); el.textContent = text || ''; }
   function kodePaket(p) { return (p && (p.kode || p.pk)) || ''; }
@@ -97,7 +97,7 @@
         + '<span class="pk-meta">' + esc(p.mapel || '') + ' · ' + (p.durasi_menit || '-') + ' menit</span>'
         + '<span class="pk-st">' + esc(labelKeadaan(p)) + '</span>' + nilaiHtml + '</span>'
         + '<span class="pk-go" aria-hidden="true">' + (selesai ? '' : '›') + '</span>';
-      b.onclick = function () { if (!b.disabled) mintaToken(p); };
+      b.onclick = function () { if (!b.disabled) { if (KONSEP[kode] && p.keadaan !== 'mengerjakan') tampilKonsep(p); else mintaToken(p); } };
       box.appendChild(b);
     });
     msg($('#m-paket'), '');
@@ -109,6 +109,133 @@
       if (r.ok) { S.paketList = r.paket || S.paketList; if (r.siswa) { S.nama = r.siswa.nama || S.nama; S.kelas = r.siswa.kelas || S.kelas; } }
       tampilPaket();
     }).catch(function () { tampilPaket(); });
+  }
+
+
+  /* ---------- belajar konsep sebelum berlatih ---------- */
+  function barPecahan(total, arsir, label) {
+    var sel = '';
+    for (var i = 0; i < total; i++) sel += '<span class="kp-sel' + (i < arsir ? ' on' : '') + '"></span>';
+    return '<div class="kp-bar" role="img" aria-label="' + esc(label) + '">' + sel + '</div>';
+  }
+  var KONSEP = {
+    'MTK-PECAHAN': {
+      judul: 'Belajar Konsep: Pecahan Bagian–Utuh',
+      isi: function () {
+        return ''
+        + '<div class="kp-bab"><h3>1. Pecahan adalah bagian dari utuh</h3>'
+        + '<p>Utuh dibagi menjadi beberapa bagian yang <b>sama besar</b>. Pecahan menunjukkan berapa bagian yang diambil dari utuh itu.</p>'
+        + barPecahan(4, 3, 'Tiga dari empat bagian sama besar diarsir')
+        + '<p class="kp-contoh">Gambar di atas: utuh dibagi 4 bagian sama besar, 3 bagian diarsir. Ditulis {3/4}, dibaca <b>tiga per empat</b>.</p>'
+        + '<ul><li>Angka di atas garis disebut <b>pembilang</b>: banyak bagian yang diambil.</li>'
+        + '<li>Angka di bawah garis disebut <b>penyebut</b>: banyak seluruh bagian sama besar.</li>'
+        + '<li>Kalau bagiannya <b>tidak sama besar</b>, gambar itu belum bisa langsung dibaca sebagai pecahan.</li></ul>'
+        + '<div class="kp-main"><p class="kp-main-judul">Coba sendiri: ubah-ubah pecahannya</p>'
+        + '<div id="kp-w1-bar" class="kp-bar kp-bar-besar"></div>'
+        + '<p class="kp-w1-teks" id="kp-w1-teks"></p>'
+        + '<div class="kp-tombol"><button type="button" data-w1="penyebut-">Penyebut −</button><button type="button" data-w1="penyebut+">Penyebut +</button><button type="button" data-w1="arsir-">Arsir −</button><button type="button" data-w1="arsir+">Arsir +</button></div></div></div>'
+
+        + '<div class="kp-bab"><h3>2. Pecahan senilai</h3>'
+        + '<p>Pecahan senilai artinya nilainya sama, hanya cara menulisnya berbeda. Pembilang dan penyebut dikali atau dibagi bilangan yang sama.</p>'
+        + barPecahan(2, 1, 'Satu dari dua bagian diarsir') + barPecahan(4, 2, 'Dua dari empat bagian diarsir') + barPecahan(8, 4, 'Empat dari delapan bagian diarsir')
+        + '<p class="kp-contoh">{1/2} = {2/4} = {4/8}. Bagian yang diarsir sama luasnya.</p>'
+        + '<p class="kp-contoh">Menyederhanakan: {12/18} dibagi 6 menjadi {2/3}.</p>'
+        + '<div class="kp-main"><p class="kp-main-judul">Lihat animasinya: tiap bagian dibagi dua, nilainya tetap</p>'
+        + '<div id="kp-w2-bar" class="kp-bar kp-bar-besar"></div>'
+        + '<p class="kp-w1-teks" id="kp-w2-teks"></p>'
+        + '<div class="kp-tombol"><button type="button" id="kp-w2-btn">Bagi tiap bagian jadi 2</button><button type="button" id="kp-w2-ulang">Ulangi</button></div></div></div>'
+
+        + '<div class="kp-bab"><h3>3. Pecahan dari suatu jumlah</h3>'
+        + '<p>Untuk mencari pecahan dari suatu jumlah: <b>bagi jumlah dengan penyebut, lalu kali pembilang</b>.</p>'
+        + '<p class="kp-contoh">Contoh: {3/4} dari 20 kelereng. 20 : 4 = 5, lalu 5 × 3 = <b>15 kelereng</b>.</p>'
+        + '<p>Sebaliknya, kalau bagiannya diketahui dan utuhnya ditanya: <b>bagi bagian dengan pembilang, lalu kali penyebut</b>.</p>'
+        + '<p class="kp-contoh">Contoh: {3/4} dari seutas tali adalah 18 meter. 18 : 3 = 6, lalu 6 × 4 = <b>24 meter</b> panjang seluruh tali.</p>'
+        + '<div class="kp-main"><p class="kp-main-judul">Lihat gambarnya: {3/4} dari 20 kelereng</p>'
+        + '<div id="kp-w3" class="kp-kelereng"></div>'
+        + '<p class="kp-w1-teks" id="kp-w3-teks">20 kelereng dibagi 4 kelompok sama besar, tiap kelompok 5.</p>'
+        + '<div class="kp-tombol"><button type="button" id="kp-w3-btn">Ambil 3 kelompok</button><button type="button" id="kp-w3-ulang">Ulangi</button></div></div></div>'
+
+        + '<div class="kp-bab"><h3>4. Menjumlah dan mengurang pecahan</h3>'
+        + '<ul><li>Penyebut sama: jumlahkan pembilangnya saja. {2/7} + {3/7} = {5/7}.</li>'
+        + '<li>Penyebut berbeda: samakan dulu penyebutnya. {1/2} + {1/4} = {2/4} + {1/4} = {3/4}.</li>'
+        + '<li>Sisa atau selisih memakai cara yang sama, lalu dikurang.</li></ul></div>'
+
+        + '<div class="kp-bab"><h3>5. Pecahan, desimal, dan persen itu bersaudara</h3>'
+        + '<p class="kp-contoh">{1/2} = 0,5 = 50% &nbsp;·&nbsp; {1/4} = 0,25 = 25% &nbsp;·&nbsp; {3/4} = 0,75 = 75%</p>'
+        + '<p>0,35 dibaca tiga puluh lima per seratus, jadi 0,35 = {35/100} = {7/20}.</p></div>'
+
+        + '<div class="kp-bab kp-cek"><h3>Cek paham dulu</h3>'
+        + '<p>1. Utuh dibagi 5 bagian sama besar, 2 diarsir. Pecahannya?</p>'
+        + '<p>2. Berapa {2/3} dari 18?</p>'
+        + '<p>3. {1/3} + {1/6} = ?</p>'
+        + '<details><summary>Ketuk untuk melihat jawaban</summary>'
+        + '<p>1. {2/5} &nbsp;·&nbsp; 2. 18 : 3 = 6, 6 × 2 = 12 &nbsp;·&nbsp; 3. {2/6} + {1/6} = {3/6} = {1/2}</p></details></div>';
+      }
+    }
+  };
+
+  function fracHtml(a, b) { return '<span class="frac"><span class="n">' + a + '</span><span class="d">' + b + '</span></span>'; }
+  function initKonsepPecahan() {
+    var penyebut = 4, arsir = 3;
+    function gambarW1() {
+      var bar = $('#kp-w1-bar'); if (!bar) return;
+      var html = '';
+      for (var i = 0; i < penyebut; i++) html += '<span class="kp-sel' + (i < arsir ? ' on' : '') + '"></span>';
+      bar.innerHTML = html;
+      $('#kp-w1-teks').innerHTML = 'Utuh dibagi <b>' + penyebut + '</b> bagian sama besar, <b>' + arsir + '</b> diarsir → ' + fracHtml(arsir, penyebut);
+    }
+    $$('[data-w1]').forEach(function (btn) {
+      btn.onclick = function () {
+        var a = btn.dataset.w1;
+        if (a === 'penyebut+' && penyebut < 10) penyebut++;
+        if (a === 'penyebut-' && penyebut > 2) { penyebut--; if (arsir > penyebut) arsir = penyebut; }
+        if (a === 'arsir+' && arsir < penyebut) arsir++;
+        if (a === 'arsir-' && arsir > 0) arsir--;
+        gambarW1();
+      };
+    });
+    gambarW1();
+
+    var tahap = 0;
+    function gambarW2() {
+      var total = Math.pow(2, tahap + 1), on = total / 2, html = '';
+      for (var i = 0; i < total; i++) html += '<span class="kp-sel' + (i < on ? ' on' : '') + '"></span>';
+      var bar = $('#kp-w2-bar'); if (!bar) return;
+      bar.innerHTML = html;
+      $('#kp-w2-teks').innerHTML = fracHtml(on, total) + ' &nbsp;luas arsirnya tetap setengah utuh';
+      $('#kp-w2-btn').disabled = tahap >= 3;
+      $('#kp-w2-btn').textContent = tahap >= 3 ? 'Sudah paling kecil' : 'Bagi tiap bagian jadi 2';
+    }
+    var b2 = $('#kp-w2-btn'); if (b2) b2.onclick = function () { if (tahap < 3) { tahap++; gambarW2(); } };
+    var u2 = $('#kp-w2-ulang'); if (u2) u2.onclick = function () { tahap = 0; gambarW2(); };
+    gambarW2();
+
+    function gambarW3(ambil) {
+      var box = $('#kp-w3'); if (!box) return;
+      var html = '';
+      for (var g = 0; g < 4; g++) {
+        html += '<span class="kp-grup' + (ambil && g < 3 ? ' on' : '') + '">';
+        for (var i = 0; i < 5; i++) html += '<span class="kp-bola"></span>';
+        html += '</span>';
+      }
+      box.innerHTML = html;
+      $('#kp-w3-teks').innerHTML = ambil
+        ? '3 kelompok diambil: 3 × 5 = <b>15 kelereng</b>. Jadi ' + fracHtml(3, 4) + ' dari 20 adalah 15.'
+        : '20 kelereng dibagi 4 kelompok sama besar, tiap kelompok 5.';
+    }
+    var b3 = $('#kp-w3-btn'); if (b3) b3.onclick = function () { gambarW3(true); };
+    var u3 = $('#kp-w3-ulang'); if (u3) u3.onclick = function () { gambarW3(false); };
+    gambarW3(false);
+  }
+  function tampilKonsep(p) {
+    var k = KONSEP[kodePaket(p)]; if (!k) return mintaToken(p);
+    $('#kp-judul').textContent = k.judul;
+    $('#kp-siswa').textContent = S.nama + ' · Kelas ' + S.kelas;
+    $('#kp-isi').innerHTML = k.isi().replace(/\{(\d+)\/(\d+)\}/g, '<span class="frac"><span class="n">$1</span><span class="d">$2</span></span>');
+    if (kodePaket(p) === 'MTK-PECAHAN') initKonsepPecahan();
+    $('#b-kp-lanjut').onclick = function () { mintaToken(p); };
+    $('#b-kp-batal').onclick = function () { show('s-paket'); };
+    show('s-konsep');
   }
 
   /* ---------- modal token & login paket ---------- */
